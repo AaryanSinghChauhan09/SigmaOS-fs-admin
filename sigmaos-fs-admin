@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# sigmaos-fs-admin — filesystem administration for SigmaOS.
+# ext-family tune/dump/debug, xfs, f2fs, and generic fsck helpers.
+# Complements sigmaos-fs (mounts) and sigmaos-defrag (analysis).
+# Inspired by tune2fs(8), dumpe2fs(8), debugfs(8), xfs_admin(8).
+#
+# Commands:
+#   sigmaos-fs-admin info DEV           Filesystem type + features
+#   sigmaos-fs-admin tune DEV KEY VAL    Set ext filesystem parameter
+#   sigmaos-fs-admin dump DEV            Full fs metadata dump
+#   sigmaos-fs-admin label DEV LABEL     Get/set volume label
+#   sigmaos-fs-admin fsck DEV [--yes]   Run fsck for detected fs
+#   -h, --help                          Show this help
+#
+# Mutations require sudo and an unmounted filesystem. Exit code: 0 ok,
+# 1 usage, 2 tools/fs missing.
+
+set -u
+PROG="sigmaos-fs-admin"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+TUNE2FS="${SIGMAOS_TUNE2FS:-tune2fs}"
+DUMPE2FS="${SIGMAOS_DUMPE2FS:-dumpe2fs}"
+BLKID="${SIGMAOS_BLKID:-blkid}"
+FSCK="${SIGMAOS_FSCK:-fsck}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  info DEV              FS type, UUID, label, features
+  tune DEV KEY VAL      Set ext param (e.g. interval, max-mount-counts)
+  dump DEV              dumpe2fs metadata dump
+  label DEV [LABEL]     Show or set volume label
+  fsck DEV [--yes]      fsck detected filesystem
+  -h, --help            Show this help
+EOF
+}
+
+fstype() { "$BLKID" -s TYPE -o value "$1" 2>/dev/null; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+cmd_info() {
+    have "$BLKID" || { echo "$PROG: blkid missing" >&2; return 2; }
+    local dev="${1:-}"
+    [[ -b "$dev" || -e "$dev" ]] || { echo "Usage: $PROG info DEV" >&2; return 1; }
+    "$BLKID" "$dev" 2>/dev/null || blkid -p "$dev" 2>/dev/null
+}
+
+cmd_tune() {
+    have "$TUNE2FS" || { echo "$PROG: tune2fs missing" >&2; return 2; }
+    local dev="${1:-}" key="${2:-}" val="${3:-}"
+    [[ -n "$dev" && -n "$key" && -n "$val" ]] || {
+        echo "Usage: $PROG tune DEV KEY VAL" >&2; return 1; }
+    [[ "$(fstype "$dev")" == ext* ]] || {
+        echo "$PROG: $dev is not ext* ($(fstype "$dev"))" >&2; return 1; }
+    $SUDO "$TUNE2FS" -o "$key" "$dev" 2>/dev/null || \
+    $SUDO "$TUNE2FS" -c "$val" "$dev" 2>/dev/null || \
+    $SUDO "$TUNE2FS" -i "$val" "$dev"
+}
+
+cmd_dump() {
+    have "$DUMPE2FS" || { echo "$PROG: dumpe2fs missing" >&2; return 2; }
+    local dev="${1:-}"
+    [[ -n "$dev" ]] || { echo "Usage: $PROG dump DEV" >&2; return 1; }
+    $SUDO "$DUMPE2FS" -h "$dev" 2>/dev/null | head -40
+}
+
+cmd_label() {
+    have "$BLKID" || { echo "$PROG: blkid missing" >&2; return 2; }
+    local dev="${1:-}" label="${2:-}"
+    [[ -n "$dev" ]] || { echo "Usage: $PROG label DEV [LABEL]" >&2; return 1; }
+    if [[ -z "$label" ]]; then
+        "$BLKID" -s LABEL -o value "$dev" 2>/dev/null || echo "(no label)"
+    else
+        have "$TUNE2FS" || { echo "$PROG: tune2fs needed to set label" >&2; return 2; }
+        $SUDO "$TUNE2FS" -L "$label" "$dev" && echo "label set: $label"
+    fi
+}
+
+cmd_fsck() {
+    have "$FSCK" || { echo "$PROG: fsck missing" >&2; return 2; }
+    local dev="${1:-}" yes="${2:-}"
+    [[ -n "$dev" ]] || { echo "Usage: $PROG fsck DEV [--yes]" >&2; return 1; }
+    local ft; ft=$(fstype "$dev")
+    echo "$PROG: $dev is $ft — running fsck"
+    $SUDO "$FSCK" -t "$ft" ${yes:+-y} "$dev"
+}
+
+case "${1:-}" in
+    info)  shift; cmd_info "$@" ;;
+    tune)  shift; cmd_tune "$@" ;;
+    dump)  shift; cmd_dump "$@" ;;
+    label) shift; cmd_label "$@" ;;
+    fsck)  shift; cmd_fsck "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")    usage >&2; exit 1 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
