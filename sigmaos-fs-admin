@@ -53,9 +53,24 @@ cmd_tune() {
         echo "Usage: $PROG tune DEV KEY VAL" >&2; return 1; }
     [[ "$(fstype "$dev")" == ext* ]] || {
         echo "$PROG: $dev is not ext* ($(fstype "$dev"))" >&2; return 1; }
-    $SUDO "$TUNE2FS" -o "$key" "$dev" 2>/dev/null || \
-    $SUDO "$TUNE2FS" -c "$val" "$dev" 2>/dev/null || \
-    $SUDO "$TUNE2FS" -i "$val" "$dev"
+    # Map friendly names to tune2fs flags — was previously trying raw flags
+    # in sequence which silently misapplied values.
+    local flag=""
+    case "$key" in
+        interval|max-mount-interval)      flag="-i" ;;
+        max-mount-counts|mount-count)     flag="-c" ;;
+        check-interval)                   flag="-C" ;;
+        error-behavior)                   flag="-e" ;;
+        reserved-blocks-percentage|mmp)   flag="-m" ;;
+        reserved-blocks-count|rbc)        flag="-r" ;;
+        test-first|test_fs)               flag="-E" ;;
+        mount-check|mount_check)          flag="-o" ;;
+        *) echo "Usage: $PROG tune DEV KEY VAL — KEY one of:" >&2
+           echo "  interval, max-mount-counts, check-interval, error-behavior," >&2
+           echo "  reserved-blocks-percentage, reserved-blocks-count, mount-check" >&2
+           return 1 ;;
+    esac
+    $SUDO "$TUNE2FS" "$flag" "$val" "$dev"
 }
 
 cmd_dump() {
