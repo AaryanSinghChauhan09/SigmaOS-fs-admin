@@ -1,0 +1,19 @@
+[component]
+name = "sigmaos-fs-admin"
+kind = "tool"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+description = "Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs"
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["fs-admin"]
+depends_on = []
+
+[maturity]
+status = "Beta"
+test_evidence = "Manual CLI verification; see script --help"
