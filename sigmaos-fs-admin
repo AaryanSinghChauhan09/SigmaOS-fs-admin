@@ -42,7 +42,21 @@ have() { command -v "$1" >/dev/null 2>&1; }
 cmd_info() {
     have "$BLKID" || { echo "$PROG: blkid missing" >&2; return 2; }
     local dev="${1:-}"
-    [[ -b "$dev" || -e "$dev" ]] || { echo "Usage: $PROG info DEV" >&2; return 1; }
+    [[ -b "$dev" || -e "$dev" ]] || { echo "Usage: $PROG info DEV [--json]" >&2; return 1; }
+    if [[ "${2:-}" == "--json" ]]; then
+        { "$BLKID" -o export "$dev" 2>/dev/null || "$BLKID" -p -o export "$dev" 2>/dev/null; } | python3 -c '
+import sys, json
+out = {}
+for line in sys.stdin:
+    line = line.strip()
+    if "=" not in line:
+        continue
+    k, _, v = line.partition("=")
+    out[k] = v.strip().strip("\"")
+print(json.dumps({"device": sys.argv[1], "fields": out}))
+' "$dev" || { echo "$PROG: no blkid data for $dev" >&2; return 1; }
+        return
+    fi
     "$BLKID" "$dev" 2>/dev/null || blkid -p "$dev" 2>/dev/null
 }
 
