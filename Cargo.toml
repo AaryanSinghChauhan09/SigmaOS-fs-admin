@@ -1,0 +1,11 @@
+[package]
+name = "sigmaos-fs-admin"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "SigmaOS component: SigmaOS-fs-admin"
+[[bin]]
+name = "sigmaos-fs-admin"
+path = "src/main.rs"
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
