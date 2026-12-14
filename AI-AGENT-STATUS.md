@@ -8,16 +8,16 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-fs-admin
 - **Description:** Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
-- **Implementation:** Shell tool(s): sigmaos-fs-admin
-- **Language:** shell · **Maturity:** Beta
+- **Implementation:** Rust crate — 1 source file(s), ~23 LOC
+- **Language:** rust · **Maturity:** Beta
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** test: add smoke tests (syntax, help output, unknown-command rejection) (2026-12-14)
+- **Last commit:** ci: run tests/smoke.sh smoke suite (2026-12-14)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-fs-admin.git
-- **Unpushed commits:** 1
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** fs-admin
