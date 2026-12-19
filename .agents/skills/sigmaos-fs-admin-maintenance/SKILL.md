@@ -1,6 +1,6 @@
 ---
 name: sigmaos-fs-admin-maintenance
-description: Maintain SigmaOS-fs-admin (sigmaos): Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
+description: "Maintain SigmaOS-fs-admin (sigmaos): Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs"
 ---
 
 # SigmaOS-fs-admin Maintenance & Parity Skill
