@@ -3,7 +3,7 @@ name = "sigmaos-fs-admin"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: SigmaOS-fs-admin"
+description = "Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs"
 [[bin]]
 name = "sigmaos-fs-admin"
 path = "src/main.rs"
