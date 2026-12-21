@@ -4,7 +4,7 @@ Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
 
 ## Overview
 
-`SigmaOS-fs-admin` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-fs-admin` — Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
