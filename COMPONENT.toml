@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-fs-admin"
+name = "SigmaOS-fs-admin"
 kind = "tool"
 version = "0.1.0"
 license = "GPL-3.0-or-later"
