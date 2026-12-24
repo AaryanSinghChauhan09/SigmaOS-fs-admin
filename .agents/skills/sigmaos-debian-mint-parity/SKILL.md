@@ -1,6 +1,6 @@
 ---
 name: sigmaos-debian-mint-parity
-description: Debian trixie and Linux Mint parity rules for SigmaOS-fs-admin (sigmaos, Rust).
+description: Debian trixie and Linux Mint parity rules for SigmaOS-fs-admin (sigmaos, Shell).
 ---
 
 # SigmaOS-fs-admin — Debian & Linux Mint Parity Skill
