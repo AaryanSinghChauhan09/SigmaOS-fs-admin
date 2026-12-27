@@ -2,8 +2,8 @@
 
 - **Description:** Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
 - **Kind:** tool
-- **Language:** Rust · **Maturity:** Beta
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-fs-admin`
+- **Language:** shell · **Maturity:** Beta
+- **Implementation:** shell tool(s): `sigmaos-fs-admin`
 - **Tests:** `tests/` present
 - **Provides:** `fs-admin`
 
@@ -28,10 +28,6 @@ Manual CLI verification; see script --help
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-fs-admin --help
 ```
 
@@ -43,7 +39,8 @@ Manual CLI verification; see script --help
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-fs-admin
+./sigmaos-fs-admin
 ```
 
 ## Agent notes
