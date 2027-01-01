@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
- Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
+ SigmaOS component: Filesystem administration: tune/dump/label/fsck for ext, xfs, f2fs
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
